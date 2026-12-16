@@ -85,15 +85,17 @@ in {
   check-rapidhash-pin =
     # runCommandCC: plain runCommand is stdenvNoCC, so $CC would be unset.
     pkgs.runCommandCC "check-rapidhash-pin" {
-      nativeBuildInputs = [pkgs.diffutils];
+      nativeBuildInputs = [pkgs.diffutils pkgs.just pkgs.just];
     } ''
-      $CC -O2 -I${src}/rapidhash/cbits -o pin ${src}/rapidhash/test/pin/pin.c
-      ./pin >pin.txt
-      diff -u ${src}/rapidhash/test/pin/rapidhash-v3-pin.txt pin.txt
-      echo "OK: C reference output matches the committed vectors ($(wc -l <pin.txt))"
-
+      just rapidhash pin
       touch $out
     '';
+
+  # # kludgey, but doctests in nix shells are problematic :/
+  # check-rapidhash-doctest =
+  #     pkgs.runCommandCC "check-rapidhash-doctest" {
+  #
+  #   }
 
   # == haddock ==
   check-haddock-lithon-vk = haddock "lithon-vk";

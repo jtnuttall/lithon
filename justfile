@@ -1,3 +1,6 @@
+# commands for working with rapidhash
+mod rapidhash
+
 set shell := ["bash", "-euo", "pipefail", "-c"]
 set windows-shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -18,10 +21,6 @@ fmt-no-cache *args:
 
 fmt-clear-cache *args:
     TREEFMT_CLEAR_CACHE=true nix fmt {{ args }}
-
-# doctest-parallel doesn't work trivially and reliably under haskell.nix
-doctest:
-    ./scripts/rapidhash-doctest.sh
 
 haddock *targets="all":
     cabal haddock {{ targets }}
@@ -50,14 +49,6 @@ hpack:
 
 hpack-check:
     nu scripts/hpack.nu -c
-
-# == rapidhash ==
-
-rapidhash-pin *args:
-    ./scripts/rapidhash-pin.sh {{ args }}
-
-rapidhash-sdist:
-    ./scripts/rapidhash-sdist.sh
 
 # == bindgen packages ==
 
