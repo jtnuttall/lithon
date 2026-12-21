@@ -97,24 +97,6 @@ jobs:
         shell: bash
         run: just sdist-consumer mpv-bindgen-sys mpv
 
-  consumer-rapidhash:
-    if: github.repository == 'jtnuttall/lithon'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: extractions/setup-just@v2
-
-      - uses: ./.github/actions/setup-haskell
-        with:
-          ghc-version: ${{ env.GHC_VERSION }}
-          cabal-version: ${{ env.CABAL_VERSION }}
-          cabal-update: false
-
-      # The C reference pin and the other GHCs run hermetically in the nix
-      # `check` jobs; doctest can't (doctest-parallel under haskell.nix).
-      - name: Build, test, doctest, haddock, check from the sdists
-        run: just rapidhash-sdist
-
   sdl3-shmup-smoke:
     if: github.repository == 'jtnuttall/lithon'
     # SDL 3.2.0 no longer compiles against PipeWire headers as of 2026-11-20 at latest

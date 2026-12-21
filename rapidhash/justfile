@@ -1,0 +1,21 @@
+# Verify or regenerate pins against upstream rapidhash
+pins *args:
+    nu scripts/pins.nu {{ args }}
+
+# Run rapidhash's doctest suite.
+#
+# This is a bit of a kludge because doctest-parallel seems to have issues running
+# in the Nix shell without help resolving the GHC environment.
+doctest:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    cabal build all
+
+    if [ -n "${IN_NIX_SHELL:-}" ]; then
+      store_db=$(find "$(cabal path --store-dir)/ghc-$(ghc --numeric-version)"*/package.db -type d | head -n1)
+      bin=$(cabal list-bin rapidhash:rapidhash-doctest)
+      GHC_PACKAGE_PATH="${store_db}:" "$bin" "$@"
+    else
+      cabal run rapidhash:rapidhash-doctest -- "$@"
+    fi
