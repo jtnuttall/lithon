@@ -28,7 +28,7 @@ jobs:
     if: github.repository == 'jtnuttall/lithon'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: extractions/setup-just@v2
 
       - uses: ./.github/actions/setup-sdl3
@@ -51,7 +51,7 @@ jobs:
     # Homebrew should update mpv much more frequently than ubuntu
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: extractions/setup-just@v2
 
       - name: Install libmpv
