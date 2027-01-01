@@ -1,4 +1,4 @@
-name: "Strict ABI check"
+name: "ABI check"
 description: "Builds a *-bindgen-sys package from its sdist with +abi-assertions-exact against whatever pkg-config resolves, and opens an issue when that fails. Expects the repo checked out, just, GHC/cabal, and the upstream library installed."
 
 inputs:
@@ -22,14 +22,27 @@ runs:
         PKGCONFIG: ${{ inputs.pkgconfig }}
       run: echo "version=$(pkg-config --modversion "$PKGCONFIG")" >> "$GITHUB_OUTPUT"
 
+    - name: Build with loose ABI assertions
+      id: build
+      shell: bash
+      background: true
+      env:
+        PACKAGE: ${{ inputs.package }}
+        PKGCONFIG: ${{ inputs.pkgconfig }}
+      run: just sdist-consumer "$PACKAGE" "$PKGCONFIG"
+
     - name: Build with exact ABI assertions
       id: build
       shell: bash
+      background: true
       env:
         STRICT_CHECK_ABI: true
         PACKAGE: ${{ inputs.package }}
         PKGCONFIG: ${{ inputs.pkgconfig }}
       run: just sdist-consumer "$PACKAGE" "$PKGCONFIG"
+
+    - name: wait
+      wait-all: true
 
     - name: Open an issue
       if: failure() && steps.build.outcome == 'failure'
